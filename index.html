@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NKPNTSTO Bot (วิธีใช้งาน)</title>
+    <!-- 
+      (อัปเดต) เปลี่ยน Font เป็น Kanit
+    -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- (ใหม่) Custom CSS สำหรับธีม ดำ-แดง + Glassmorphism -->
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --text-color: #f0f0f0;
+            --text-muted: #a0a0a0;
+            
+            /* (อัปเดต) เปลี่ยนจากสีแดงเป็นสีเหลือง-มะนาว ตามธีมเว็บ
+               + เปลี่ยนชื่อตัวแปรเพื่อความชัดเจน */
+            --primary-accent: #DAFF00;
+            --primary-accent-hover: #b8d900;
+
+            --glass-bg: rgba(255, 255, 255, 0.05); /* (คงไว้) พื้นกระจกใสๆ */
+            
+            /* (อัปเดต) เปลี่ยนขอบกระจกเป็นสีเหลืองใส */
+            --glass-border: rgba(218, 255, 0, 0.2); 
+            
+            --card-bg: rgba(16, 16, 16, 0.7);
+            --code-bg: #1f1f1f;
+            /* (ลบ) ลบสีน้ำเงิน Discord ออก */
+            --success-green: #2D7D46;
+        }
+
+        /* --- 1. Base & Typography --- */
+        body {
+            /* (อัปเดต) เปลี่ยน Font เป็น Kanit */
+            font-family: 'Kanit', sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        #page-landing {
+            flex-grow: 1;
+        }
+
+        h1, h2, h3 {
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        h1 { font-size: 3rem; line-height: 1.2; }
+        h2 { font-size: 2.25rem; }
+        /* (อัปเดต) เปลี่ยนสีหัวข้อ H3 เป็นสีเหลือง */
+        h3 { font-size: 1.5rem; color: var(--primary-accent); }
+
+        p {
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+        }
+
+        code {
+            font-family: monospace;
+            background-color: var(--code-bg);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.9em;
+            color: #f0f0f0;
+        }
+
+        a {
+            /* (อัปเดต) เปลี่ยนสี Link เป็นสีเหลือง */
+            color: var(--primary-accent);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        a:hover {
+            color: var(--primary-accent-hover);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 960px; /* max-w-4xl */
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 1.5rem; /* px-6 */
+            padding-right: 1.5rem; /* px-6 */
+        }
+
+        /* --- 2. Navbar --- */
+        .navbar {
+            background: rgba(10, 10, 10, 0.7); /* Glassy Navbar */
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0; /* reset padding for full-width inner container */
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .navbar-logo {
+            height: 2.5rem; /* h-10 */
+            width: 2.5rem; /* w-10 */
+            border-radius: 6px;
+        }
+        .navbar-title {
+            font-size: 1.5rem; /* text-2xl */
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        /* --- 3. Buttons --- */
+        .btn {
+            font-size: 0.875rem; /* text-sm */
+            font-weight: 600;
+            padding: 0.5rem 1rem; /* py-2 px-4 */
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-lg {
+            font-size: 1.125rem; /* text-lg */
+            padding: 0.75rem 1.5rem; /* py-3 px-6 */
+        }
+
+        /* (อัปเดต) เปลี่ยนปุ่มหลัก (เดิม .btn-discord) เป็นสีเหลือง */
+        .btn-discord { 
+            background-color: var(--primary-accent); 
+            /* (อัปเดต) เปลี่ยนสีตัวอักษรเป็นดำ ให้อ่านบนพื้นเหลืองง่าย */
+            color: #111; 
+        }
+        .btn-discord:hover { 
+            background-color: var(--primary-accent-hover); 
+        }
+        
+        /* (อัปเดต) ปุ่มรองเปลี่ยนเป็นธีมเหลือง */
+        .btn-secondary { 
+            background-color: transparent;
+            color: var(--primary-accent);
+            border: 2px solid var(--primary-accent);
+        }
+        .btn-secondary:hover { 
+            background-color: var(--primary-accent);
+            /* (อัปเดต) เปลี่ยนสีตัวอักษรเป็นดำ ให้อ่านบนพื้นเหลืองง่าย */
+            color: #111;
+        }
+
+        .copy-btn {
+            background-color: #4F545C;
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+        }
+        .copy-btn:hover {
+            background-color: #40444B;
+        }
+        .copy-btn.copied {
+            background-color: var(--success-green);
+        }
+
+        /* --- 4. Hero Section --- */
+        .hero {
+            text-align: center;
+            padding: 5rem 1.5rem; /* py-20 px-6 */
+        }
+        .hero h1 {
+            color: var(--text-color);
+            margin-bottom: 1rem;
+            /* (อัปเดต) ไล่สีเหลือง */
+            background: -webkit-linear-gradient(120deg, var(--primary-accent) 20%, #f0ff8a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero .subtitle {
+            font-size: 1.25rem; /* text-xl */
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .hero-buttons {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* --- 5. Features Section --- */
+        .features-section {
+            background-color: #000; /* พื้นหลังสีดำสนิท */
+            padding-top: 4rem;
+            padding-bottom: 4rem;
+        }
+        .features-section h2 {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--text-color);
+        }
+
+        /* (ใหม่) Card สไตล์ Glassmorphism */
+        .command-card {
+            background: var(--card-bg); /* Dark semi-transparent */
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1.5rem 2rem; /* p-6 md:p-8 */
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .command-card h3 {
+            margin-bottom: 0.75rem;
+        }
+        
+        .card-description {
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .command-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem; /* space-y-3 */
+        }
+
+        .command-item {
+            background-color: var(--code-bg);
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+        }
+        .command-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .command-item-desc {
+            font-size: 0.875rem; /* text-sm */
+            color: var(--text-muted);
+            padding-left: 0.5rem;
+            margin-top: 0.5rem;
+            /* (อัปเดต) เปลี่ยนขอบซ้ายเป็นสีเหลือง */
+            border-left: 2px solid var(--primary-accent);
+        }
+        
+        /* (อัปเดต) การ์ดสีแดงสำหรับ Factory Reset เป็นธีมเหลือง */
+        .command-card.danger {
+            background: rgba(218, 255, 0, 0.1); /* Yellow glass */
+            border: 1px solid rgba(218, 255, 0, 0.3);
+        }
+        .command-card.danger h3 {
+            color: var(--primary-accent);
+        }
+        .command-card.danger .card-description {
+            border-bottom-color: rgba(218, 255, 0, 0.3);
+        }
+        .command-card.danger .command-item-desc {
+            border-left-color: var(--primary-accent);
+        }
+
+
+        /* --- 6. Footer --- */
+        .footer {
+            background-color: var(--bg-color);
+            border-top: 1px solid var(--glass-border);
+            padding: 2rem 0;
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .footer-links a {
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+        }
+        .footer-links a:hover {
+            color: var(--text-color);
+        }
+
+        /* --- 7. Responsive --- */
+        @media (min-width: 640px) { /* sm */
+            .hero-buttons {
+                flex-direction: row;
+            }
+            .btn-lg {
+                width: auto;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 
+      ตัวแปรสำหรับตั้งค่า
+    -->
+    <script>
+        // 🛑 (สำคัญ) ID บอทของคุณ
+        const YOUR_BOT_CLIENT_ID = "1434340707228979300"; 
+        
+        // (สร้างลิงก์เชิญบอท)
+        const BOT_INVITE_LINK = `https://discord.com/api/oauth2/authorize?client_id=${YOUR_BOT_CLIENT_ID}&permissions=8&scope=bot%20applications.commands`;
+
+        // 🛑 (ใหม่) ใส่ลิงก์ Discord ของคุณตรงนี้
+        const YOUR_DISCORD_INVITE = "https://discord.gg/7TFzeRfVz8";
+    </script>
+
+    <!-- 
+      *************************
+      * หน้า Homepage (หน้าเดียว) *
+      *************************
+    -->
+    <div id="page-landing">
+        <!-- (อัปเดต) Navbar ใช้ class .navbar -->
+        <nav class="navbar">
+            <div class="container">
+                <div class="navbar-brand">
+                    <img src="NKP-NT Studio Logo_20251012_160657_0000.png" alt="NKPNT STUDIO Logo" class="navbar-logo">
+                    <span class="navbar-title">NKPNTSTO Bot</span>
+                </div>
+                <a id="btn-invite-nav" href="#" class="btn btn-discord">
+                    เชิญบอท
+                </a>
+            </div>
+        </nav>
+
+        <!-- (อัปเดต) Hero Section ใช้ class .hero -->
+        <header class="hero">
+            <!-- (ลบ) ลบโลโก้ใหญ่ออกตามคำขอ -->
+            <h1>NKPNTSTO Bot</h1>
+            <p class="subtitle">จัดการทุกระบบในเซิร์ฟเวอร์ของคุณ ตั้งแต่การยืนยันตัวตน, ต้อนรับสมาชิก, จนถึง Reaction Roles</p>
+            <div class="hero-buttons">
+                <a id="btn-invite-hero" href="#" class="btn btn-lg btn-discord" style="width: 100%;">
+                    เชิญบอทเข้าเซิร์ฟเวอร์
+                </a>
+                <a id="btn-join-discord" href="#" class="btn btn-lg btn-secondary" style="width: 100%;">
+                    เข้าร่วม Discord (NKPNTSTO)
+                </a>
+            </div>
+        </header>
+
+        <!-- (อัปเดต) Features Section ใช้ class .features-section -->
+        <section class="features-section">
+            <div class="container"> 
+                <h2>วิธีใช้งาน (คำสั่งทั้งหมด)</h2>
+                
+                <!-- ========== 1. ระบบยืนยันตัวตน (แบบฟอร์ม) ========== -->
+                <div class="command-card">
+                    <!-- (ลบ) ลบ img placeholder ออก -->
+                    <h3>1. ระบบยืนยันตัวตน (แบบฟอร์ม)</h3>
+                    <p class="card-description">คัดกรองสมาชิกด้วยฟอร์มที่กำหนดเอง แอดมินสามารถอนุมัติหรือปฏิเสธได้</p>
+                    
+                    <div class="command-list">
+                        <!-- (อัปเดต) เพิ่มคำอธิบายละเอียด -->
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/setup_main (ตั้งค่าครั้งแรก)</code>
+                                <button class="btn copy-btn" data-command="/setup_main">Copy</button>
+                            </div>
+                            <p class="command-item-desc">
+                                <strong>(Admin Server)</strong> คำสั่งแรกและสำคัญที่สุด ใช้เพื่อตั้งค่าพื้นฐานของบอท กำหนดยศ 3 ประเภท (แอดมินบอท, สมาชิก, รอยืนยัน) และช่อง 2 ช่อง (ห้องส่งใบสมัคร, ห้องแสดงปุ่มยืนยัน)
+                            </p>
+                        </div>
+                        
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/set_rules (ตั้งค่ากฎ)</code>
+                                <button class="btn copy-btn" data-command="/set_rules">Copy</button>
+                            </div>
+                            <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> เปิดหน้าต่าง (Modal) ให้คุณกรอก 'จุดประสงค์เซิร์ฟเวอร์' และ 'กฎข้อห้าม' ข้อความนี้จะแสดงให้สมาชิกใหม่ดูก่อนเริ่มกรอกฟอร์ม
+                            </p>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/set_welcome_message (แก้ข้อความปุ่ม)</code>
+                                <button class="btn copy-btn" data-command="/set_welcome_message">Copy</button>
+                            </div>
+                             <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> เปิดหน้าต่าง (Modal) ให้แก้ไข 'หัวข้อ', 'คำอธิบาย' และ 'รูปภาพ' ของข้อความ Embed ที่มีปุ่ม 'ยืนยันตัวตน'
+                            </p>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/questions add (เพิ่มคำถาม)</code>
+                                <button class="btn copy-btn" data-command="/questions add">Copy</button>
+                            </div>
+                            <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> เพิ่มคำถาม 1 ข้อ (แบบสั้น หรือ ยาว) เข้าไปในฟอร์มยืนยันตัวตน
+                            </p>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/questions remove (ลบคำถาม)</code>
+                                <button class="btn copy-btn" data-command="/questions remove">Copy</button>
+                            </div>
+                            <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> ลบคำถามออกจากฟอร์ม โดยระบุ 'ชื่อคำถาม' (Label) ที่ตรงกันเป๊ะๆ
+                            </p>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/questions list (ดูคำถาม)</code>
+                                <button class="btn copy-btn" data-command="/questions list">Copy</button>
+                            </div>
+                             <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> แสดงรายการคำถามทั้งหมดที่มีอยู่ในฟอร์มปัจจุบัน
+                            </p>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/setup_verification (สร้างปุ่ม)</code>
+                                <button class="btn copy-btn" data-command="/setup_verification">Copy</button>
+                            </div>
+                             <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> คำสั่งสุดท้าย! ใช้เพื่อสร้าง (หรืออัปเดต) ข้อความและปุ่มยืนยันตัวตนในห้องที่กำหนดไว้ด้วย `/setup_main`
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== 2. ระบบต้อนรับ / อำลา ========== -->
+                <div class="command-card">
+                    <!-- (ลบ) ลบ img placeholder ออก -->
+                    <h3>2. ระบบต้อนรับ / อำลา (เมื่อ Join/Leave)</h3>
+                    <p class="card-description">สร้างข้อความต้อนรับและอำลาสมาชิก พร้อมรองรับรูปภาพ/GIF ทั้งจากลิงก์และอัปโหลด</p>
+                    <div class="command-list">
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/welcome_config set_welcome</code>
+                                <button class="btn copy-btn" data-command="/welcome_config set_welcome">Copy</button>
+                            </div>
+                            <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> ตั้งค่าระบบต้อนรับ (Join) ระบุ 'ห้อง', 'ข้อความ' และ 'รูปภาพ/Link' (Optional) บอทจะเปิด Modal ให้กรอก
+                            </p>
+                        </div>
+                        
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/welcome_config set_leave</code>
+                                <button class="btn copy-btn" data-command="/welcome_config set_leave">Copy</button>
+                            </div>
+                            <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> ตั้งค่าระบบอำลา (Leave) ระบุ 'ห้อง', 'ข้อความ' และ 'รูปภาพ/Link' (Optional) บอทจะเปิด Modal ให้กรอก
+                            </p>
+                        </div>
+                        
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/welcome_config test_welcome</code>
+                                <button class="btn copy-btn" data-command="/welcome_config test_welcome">Copy</button>
+                            </div>
+                            <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> ทดสอบส่งข้อความต้อนรับ โดยใช้โปรไฟล์ของคุณเป็นตัวอย่าง ส่งไปยังห้องที่ตั้งค่าไว้
+                            </p>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/welcome_config disable_welcome</code>
+                                <button class="btn copy-btn" data-command="/welcome_config disable_welcome">Copy</button>
+                            </div>
+                             <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> ปิดการใช้งานระบบต้อนรับ (Join)
+                            </p>
+                        </div>
+
+                         <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/welcome_config disable_leave</code>
+                                <button class="btn copy-btn" data-command="/welcome_config disable_leave">Copy</button>
+                            </div>
+                             <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> ปิดการใช้งานระบบอำลา (Leave)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== 3. ระบบ Reaction Role ========== -->
+                <div class="command-card">
+                    <!-- (ลบ) ลบ img placeholder ออก -->
+                    <h3>3. ระบบ Reaction Role (กดยศ)</h3>
+                    <p class="card-description">ให้สมาชิกกดยศ (Role) ต่างๆ ได้เองง่ายๆ เพียงแค่กดสติกเกอร์หรือ Emoji</p>
+                    <div class="command-list">
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/setup_reaction_role</code>
+                                <button class="btn copy-btn" data-command="/setup_reaction_role">Copy</button>
+                            </div>
+                            <p class="command-item-desc">
+                                <strong>(Admin Server)</strong> สร้างข้อความสำหรับกดยศ ระบุ 'ห้อง', 'ยศ', 'ข้อความ' และ 'Emoji' บอทจะสร้างข้อความและติด Reaction ให้ทันที
+                            </p>
+                        </div>
+                        
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/remove_reaction_role</code>
+                                <button class="btn copy-btn" data-command="/remove_reaction_role">Copy</button>
+                            </div>
+                            <p class="command-item-desc">
+                                <strong>(Admin Server)</strong> ลบการตั้งค่า Reaction Role และ 'ลบข้อความ' นั้นทิ้ง ระบุ 'ห้อง' และ 'Message ID' ของข้อความ
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== 4. (ใหม่) ระบบแจ้งเตือน ========== -->
+                <div class="command-card">
+                    <!-- (ลบ) ลบ img placeholder ออก -->
+                    <h3>4. ระบบแจ้งเตือน (Live/Video)</h3>
+                    <p class="card-description">ตั้งค่าการแจ้งเตือนเมื่อมีไลฟ์สด หรือ คลิปใหม่ (ต้องมีคนพัฒนาระบบหลังบ้านเพิ่มเติม)</p>
+                    <div class="command-list">
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/notify set_channel</code>
+                                <button class="btn copy-btn" data-command="/notify set_channel">Copy</button>
+                            </div>
+                             <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> กำหนดห้องที่จะให้บอทส่งการแจ้งเตือนทั้งหมด
+                            </p>
+                        </div>
+                        
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/notify add_link</code>
+                                <button class="btn copy-btn" data-command="/notify add_link">Copy</button>
+                            </div>
+                             <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> เพิ่ม Link ของช่อง (เช่น Youtube/Twitch) ที่ต้องการติดตาม
+                            </p>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/notify remove_link</code>
+                                <button class="btn copy-btn" data-command="/notify remove_link">Copy</button>
+                            </div>
+                            <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> ลบ Link ของช่องที่ไม่ต้องการติดตามออก
+                            </p>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/notify list</code>
+                                <button class="btn copy-btn" data-command="/notify list">Copy</button>
+                            </div>
+                            <p class="command-item-desc">
+                                <strong>(Bot-Admin)</strong> แสดง 'ห้อง' และ 'Link' ทั้งหมดที่ตั้งค่าไว้
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ========== 5. ระบบรีเซ็ต ========== -->
+                <div class="command-card danger">
+                    <!-- (ลบ) ลบ img placeholder ออก -->
+                    <h3>5. 🚨 รีเซ็ตระบบ (ล้างค่า)</h3>
+                    <p class="card-description">ลบการตั้งค่า Verify, Reaction Role และ Notify ทั้งหมด (ไม่ลบ Welcome/Bye)</p>
+                    <div class="command-list">
+                        <div class="command-item">
+                            <div class="command-item-header">
+                                <code>/factory_reset</code>
+                                <button class="btn copy-btn" data-command="/factory_reset">Copy</button>
+                            </div>
+                            <p class="command-item-desc">
+                                <strong>(Admin Server)</strong> คำสั่งอันตราย! ใช้เพื่อล้างการตั้งค่าของระบบ 1, 3, และ 4 ทั้งหมด บอทจะถามยืนยันก่อน
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <!-- (อัปเดต) Footer ใช้ class .footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-links">
+                <a href="https://nueakubpom.github.io" target="_blank" rel="noopener noreferrer">
+                    NKPNT STUDIO
+                </a>
+                <a href="#" id="footer-discord-link" target="_blank" rel="noopener noreferrer">
+                    Discord
+                </a>
+                <a href="#" id="footer-facebook-link" target="_blank" rel="noopener noreferrer">
+                    Facebook
+                </a>
+                <a href="#" id="footer-ig-link" target="_blank" rel="noopener noreferrer">
+                    Instagram
+                </a>
+            </div>
+            <p>&copy; <span id="copyright-year">2025</span> NKPNTSTO Bot. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- 
+      (ใหม่) ย้าย JS ทั้งหมดมาไว้ที่นี่
+      ห่อด้วย DOMContentLoaded เพื่อให้รันหลังจาก HTML โหลดเสร็จ
+    -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. ตั้งค่าลิงก์แบบ Dynamic ---
+            
+            // ตั้งค่าปุ่ม Invite
+            if (window.BOT_INVITE_LINK) {
+                const inviteNav = document.getElementById('btn-invite-nav');
+                const inviteHero = document.getElementById('btn-invite-hero');
+                if (inviteNav) inviteNav.href = BOT_INVITE_LINK;
+                if (inviteHero) inviteHero.href = BOT_INVITE_LINK;
+            }
+
+            // ตั้งค่าลิงก์ Discord
+            if (window.YOUR_DISCORD_INVITE) {
+                const joinDiscord = document.getElementById('btn-join-discord');
+                const footerDiscord = document.getElementById('footer-discord-link');
+                if (joinDiscord) joinDiscord.href = YOUR_DISCORD_INVITE;
+                if (footerDiscord) footerDiscord.href = YOUR_DISCORD_INVITE;
+            }
+
+            // (ตัวอย่าง) คุณสามารถเพิ่มลิงก์อื่นๆ ที่นี่
+            const facebookLink = document.getElementById('footer-facebook-link');
+            if (facebookLink) facebookLink.href = "https://www.facebook.com/nueakubpomNKPNTSTO/";
+            
+            const igLink = document.getElementById('footer-ig-link');
+            if (igLink) igLink.href = "https://instagram.com/nueakubpomNKPNTSTO";
+
+            // --- 2. อัปเดตปี Copyright อัตโนมัติ ---
+            const yearSpan = document.getElementById('copyright-year');
+            if (yearSpan) {
+                yearSpan.textContent = new Date().getFullYear();
+            }
+
+            // --- 3. Script สำหรับปุ่มคัดลอก ---
+            document.addEventListener('click', function(e) {
+                // ตรวจสอบว่าปุ่มที่กดมี class 'copy-btn'
+                if (!e.target.classList.contains('copy-btn')) {
+                    return;
+                }
+
+                const button = e.target;
+                const command = button.dataset.command; // ดึงคำสั่งจาก attribute 'data-command'
+
+                // (ใช้ execCommand() เพื่อให้รองรับทุกเบราว์เซอร์/iFrame)
+                const textarea = document.createElement('textarea');
+                textarea.value = command;
+                textarea.style.position = 'fixed'; // ซ่อน textarea
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.select();
+                
+                try {
+                    document.execCommand('copy'); // สั่งคัดลอก
+                    button.innerText = "Copied!";
+                    button.classList.add('copied');
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                    button.innerText = "Failed!";
+                }
+                
+                document.body.removeChild(textarea); // ลบ textarea ทิ้ง
+
+                // เปลี่ยนกลับเป็น "Copy" หลังจาก 2 วินาที
+                setTimeout(() => {
+                    button.innerText = "Copy";
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+
+        }); // End of DOMContentLoaded
+    </script>
+</body>
+</html>
